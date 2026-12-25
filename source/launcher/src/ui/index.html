@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Chunk Vote</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; media-src blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav aria-label="Pages">
+  <h1><img src="../../assets/icon.png" alt=""><span>Chunk <b>Vote</b></span></h1>
+  <button data-page="play" class="on" aria-current="page">Play</button>
+  <button data-page="gifts">Gifts</button>
+  <button data-page="chat">Chat</button>
+  <button data-page="wheel">Lucky wheel</button>
+  <button data-page="sounds">Sounds</button>
+  <button data-page="layout">Screen layout</button>
+  <button data-page="settings">Settings</button>
+  <div class="status">
+    <p id="st-tiktok"><i></i><span>TikTok off</span></p>
+    <p id="st-game"><i></i><span>Game not running</span></p>
+    <label class="switch"><input type="checkbox" id="active"><b></b><span>Gifts and chat active</span></label>
+  </div>
+</nav>
+<div class="titlebar" aria-hidden="true"></div>
+<main>
+  <div id="updatebar" class="card" role="status" hidden></div>
+
+  <section id="play" class="on">
+    <div class="hero">
+      <div class="lead">
+        <h2 id="headline">Go live, then hit play</h2>
+        <p id="playmsg" role="status">Installs the mod and Punchy, then opens the Minecraft Launcher with Chunk Vote selected.</p>
+        <button id="playbtn" class="go">Play now</button>
+      </div>
+      <canvas id="chunk" aria-hidden="true"></canvas>
+      <ol id="steps">
+        <li data-step="tiktok"><i></i><span><b>TikTok</b><span></span></span></li>
+        <li data-step="game"><i></i><span><b>Minecraft</b><span></span></span></li>
+        <li data-step="world"><i></i><span><b>World</b><span></span></span></li>
+      </ol>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="card">
+          <h3>TikTok LIVE</h3>
+          <form id="connect"><input id="username" placeholder="@yourname" autocomplete="off" spellcheck="false" aria-label="TikTok username"><button id="connectbtn" class="main">Connect</button></form>
+          <p id="ttmsg" class="hint" role="status">Start your LIVE first. No password is needed.</p>
+        </div>
+        <div class="card">
+          <h3>Try it without a gift</h3>
+          <p class="hint">Works while you are inside a singleplayer world.</p>
+          <div id="quick"></div>
+        </div>
+      </div>
+      <div class="card feedcard">
+        <div class="head"><h3>Live feed</h3><div class="tabs" id="feedtabs"><button aria-pressed="true" data-show="all">All</button><button aria-pressed="false" data-show="gifts">Gifts only</button></div></div>
+        <ul id="feed"><li class="empty">Gifts and chat show up here once you are connected.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="gifts">
+    <header><h2>Gifts</h2><p>Click a gift on the right to add it, then choose what it does.</p></header>
+    <div class="split">
+      <div id="triggers"></div>
+      <aside class="card"><h3>All TikTok gifts <small id="giftcount"></small></h3>
+        <div class="searchbox"><input id="search" type="search" placeholder="Search gifts" aria-label="Search gifts"></div>
+        <div class="row"><select id="price" aria-label="Price"><option value="0-1e9">Any price</option><option value="0-9">1 to 9 coins</option><option value="10-99">10 to 99</option><option value="100-999">100 to 999</option><option value="1000-9999">1,000 to 9,999</option><option value="10000-1e9">10,000 and up</option></select>
+        <button id="refresh">Update list</button></div>
+        <div id="gallery"></div><p class="hint" id="source" role="status"></p></aside>
+    </div>
+  </section>
+
+  <section id="chat">
+    <header><h2>Chat</h2><p>What viewers can do by typing in your LIVE chat.</p></header>
+    <div class="cols even">
+      <div class="card form">
+        <h3>Chunk changer</h3>
+        <label class="switch"><input type="checkbox" data-bind="chunk.enabled"><b></b>Turn my chunk into the block viewers type</label>
+        <label>Change every <span class="row"><input type="number" min="3" max="3600" data-bind="chunk.interval"> seconds</span></label>
+        <label>Which block wins <select data-bind="chunk.mode"><option value="latest">The last block typed</option><option value="votes">The block with the most votes</option></select></label>
+        <label class="switch"><input type="checkbox" data-bind="chunk.keepLast"><b></b>Use the last block again if nobody types a new one</label>
+        <label class="switch"><input type="checkbox" data-bind="chunk.anywhere"><b></b>Also find block names inside longer messages</label>
+        <label>More blocks that are not allowed <textarea rows="4" data-bind="chunk.blocked" spellcheck="false"></textarea></label>
+        <p class="hint">Falling blocks (sand, gravel, concrete powder, anvils), glass panes, candles, chains, lava, unbreakable blocks and blocks like chests, signs and beds are never allowed. Bedrock and End portal frames are never replaced.</p>
+      </div>
+      <div>
+        <div class="card form">
+          <h3>Test your chat</h3>
+          <form id="chattest"><input placeholder="diamond block, food, pearl, eye" aria-label="Test chat message"><button>Send as chat</button></form>
+          <p class="hint">Acts like a viewer typed it. You see it in the live feed and in the game.</p>
+        </div>
+        <div class="card form">
+          <h3>Words that give me an item</h3>
+          <label class="switch"><input type="checkbox" data-bind="chatItems.enabled"><b></b>Give me items when viewers type a word</label>
+          <p class="hint">Works every time someone types it, also inside a longer message.</p>
+          <div id="words"></div>
+          <button id="addword">Add a word</button>
+          <label>Wait per viewer (0 = no wait) <span class="row"><input type="number" min="0" max="3600" data-bind="chatItems.cooldown"> seconds</span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="wheel">
+    <header><h2>Lucky wheel</h2><p>The percentages you type stay. The other results share what is left.</p></header>
+    <div class="split left">
+      <aside class="card wheelcard">
+        <div class="disc"><canvas id="disc" width="150" height="150" role="img" aria-label="Preview of the wheel"></canvas></div>
+        <p id="disclabel" role="status">Click a part of the wheel to see it</p>
+        <p id="total"></p>
+        <button id="fix" class="main">Make it 100%</button>
+        <div class="stack"><button id="practice">Practice spin</button><button id="spin">Test spin in the game</button><button id="equal">Same chance for all</button></div>
+      </aside>
+      <div>
+        <div class="head"><h3 id="segcount"></h3><button id="addseg">Add a result</button></div>
+        <div id="segments"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sounds">
+    <header><h2>Sounds</h2><p>Sounds play from this app, so your stream has to capture your PC's sound.</p></header>
+    <div class="card"><label class="volume">Volume <input type="range" id="volume" min="0" max="100"><output></output></label></div>
+    <div class="cols even">
+      <div>
+        <div class="card form">
+          <h3>Voice</h3>
+          <label class="switch"><input type="checkbox" data-bind="sounds.voice"><b></b>Say the name of the block when my chunk changes</label>
+          <label>Voice <span class="row"><select id="voice"></select><button id="voicetest">Try it</button></span></label>
+          <p id="voicemsg" class="hint" role="status"></p>
+          <label>StreamElements key for Brian <input type="password" id="briankey" autocomplete="off" placeholder="Paste your JWT Token here"></label>
+          <p class="hint">Brian is the voice many streamers use. It needs a free StreamElements account: open <a href="https://streamelements.com/dashboard/account/channels" target="_blank">your StreamElements channels</a>, click "Show secrets", copy the "JWT Token" and paste it above. Never show this key on stream.</p>
+        </div>
+        <div class="card">
+          <h3>Your sounds</h3>
+          <div class="dropbox"><label class="button">Add sounds<input type="file" id="soundfile" multiple accept=".mp3,.wav,.ogg,.m4a,.webm,.flac,audio/*"></label><span class="hint">or drop mp3, wav or ogg files here</span></div>
+          <p id="soundmsg" class="err" role="status"></p>
+          <p class="hint">Find trending sounds: <a href="https://www.myinstants.com/" target="_blank">Myinstants</a>, <a href="https://pixabay.com/sound-effects/search/meme/" target="_blank">Pixabay memes</a>. Download one there, then add it here.</p>
+          <div id="library"></div>
+        </div>
+      </div>
+      <div class="card"><h3>Which sound plays when</h3><div id="soundmap"></div></div>
+    </div>
+  </section>
+
+  <section id="layout">
+    <header><h2>Screen layout</h2><p>Drag the boxes to where you want them in Minecraft. Changes show in the game right away.</p></header>
+    <div class="card stagecard"><div id="stage"><canvas id="scenery" aria-hidden="true"></canvas><i class="cross"></i><i class="hotbar"></i></div></div>
+    <div class="card"><div id="boxes"></div><button id="resetlayout">Reset layout</button></div>
+  </section>
+
+  <section id="settings">
+    <header><h2>Settings</h2><p>Everything is saved by itself.</p></header>
+    <div class="cols even">
+      <div class="card form">
+        <h3>Game</h3>
+        <label>Most repeats from one gift message <input type="number" min="1" max="100" data-bind="maxRepeat"></label>
+        <label>Memory for Minecraft (GB) <input type="number" min="2" max="32" data-bind="memoryGb"></label>
+        <label class="switch"><input type="checkbox" data-bind="speedMods"><b></b>Make Minecraft faster</label>
+        <p class="hint">Adds Sodium, Lithium, FerriteCore, ImmediatelyFast, EntityCulling, BadOptimizations and ScalableLux the next time you press Play now.</p>
+        <label>Minecraft folder <input type="text" placeholder="Found automatically" data-bind="minecraftDir" spellcheck="false"></label>
+        <button id="folder">Open game folder</button>
+        <p class="hint">Your mods are in the "mods" folder in there, once you have pressed Play now.</p>
+      </div>
+      <div>
+        <div class="card" id="updates">
+          <h3>Updates</h3>
+          <div class="updaterow"><img src="../../assets/icon.png" alt=""><div><b id="version">Chunk Vote</b><p id="updatetext" role="status"></p></div></div>
+          <div id="updateaction"></div>
+        </div>
+        <div class="card form">
+          <h3>TikTok connection</h3>
+          <label>Euler Stream key (optional) <input type="password" data-bind="apiKey" autocomplete="off"></label>
+          <p class="hint">Only needed if you see a "limit" message. You can get a key at <a href="https://www.eulerstream.com" target="_blank">eulerstream.com</a>. It is saved on this computer only.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<div id="splash" aria-hidden="true"><canvas></canvas></div>
+<script type="module" src="opening.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "tiktokchaos",
+  "version": "${version}",
+  "name": "Chunk Vote",
+  "description": "TikTok LIVE gifts and chat change your singleplayer world.",
+  "environment": "client",
+  "entrypoints": { "client": ["live.chaos.ChaosClient"] },
+  "mixins": ["tiktokchaos.mixins.json"],
+  "accessWidener": "tiktokchaos.accesswidener",
+  "depends": { "fabricloader": ">=0.17.0", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}

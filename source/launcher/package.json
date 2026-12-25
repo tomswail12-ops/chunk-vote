@@ -1,0 +1,49 @@
+{
+  "name": "chunk-vote",
+  "productName": "Chunk Vote",
+  "version": "2.0.0",
+  "description": "Launcher that turns TikTok LIVE gifts and chat into Minecraft events",
+  "author": "Chunk Vote",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "updates": "https://raw.githubusercontent.com/tomswail12-ops/chunk-vote/main/",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "2.6.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "live.chaos.launcher",
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json",
+      "!node_modules/**/*.{map,d.ts,md}"
+    ],
+    "asarUnpack": [
+      "assets/mods/**"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "compression": "normal",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "portable": {
+      "artifactName": "Chunk-Vote.exe"
+    }
+  }
+}
