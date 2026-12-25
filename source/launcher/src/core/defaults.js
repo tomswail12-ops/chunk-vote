@@ -6,7 +6,7 @@ export const ACTIONS = [
   { id: 'nuke', label: 'Nuke the world', group: 'Big ones', params: [{ ...n('radius', 'Nuke size', 35, 8, 120), slider: true, unit: 'blocks' }, n('seconds', 'Seconds until it lands', 10, 5, 30), b('camera', 'Camera follows it', true), b('kill', 'Kills me, even with a totem', true)] },
   { id: 'blackhole', label: 'Black hole', group: 'Big ones', params: [n('radius', 'Size', 14, 4, 30), n('seconds', 'Seconds', 15, 5, 60), b('kill', 'Kills me, even with a totem', true)] },
   { id: 'wheel', label: 'Spin the lucky wheel', group: 'Big ones', params: [] },
-  { id: 'air_chunk', label: 'Delete my chunk (air)', group: 'Big ones', params: [b('safe', 'Slow falling (time to save myself)', true)] },
+  { id: 'air_chunk', label: 'Delete my chunk (air)', group: 'Big ones', params: [] },
   { id: 'set_block', label: 'Turn my chunk into a block', group: 'Big ones', params: [{ key: 'block', label: 'Block', type: 'text', def: 'tnt' }] },
   { id: 'mob', label: 'Spawn a mob', group: 'Punishments', params: [{ key: 'mob', label: 'Mob', type: 'mob', def: 'creeper' }, n('amount', 'How many', 1, 1, 50)] },
   { id: 'end', label: 'Teleport me to the End', group: 'Punishments', params: [] },

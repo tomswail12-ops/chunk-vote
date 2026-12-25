@@ -1,14 +1,10 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "engine": "45.8.2",
-  "file": "chunk-vote-2.0.0.zip",
-  "size": 5261169,
-  "sha256": "2e6f07225f4264b9034d01f71cb31e19bc5151870104ab338caee10baaecd540",
+  "file": "chunk-vote-2.0.1.zip",
+  "size": 5261085,
+  "sha256": "32781dfa2afb034349d255c871638163242f915a0b1758695a4d616b918fff14",
   "notes": [
-    "New name, new look and an opening animation",
-    "The nuke and the black hole look far better",
-    "The marker points to the portal room",
-    "You can update from inside this app",
-    "No wind sound when the chunk changes"
+    "No more slow falling when your chunk is deleted"
   ]
 }

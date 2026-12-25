@@ -113,7 +113,6 @@ public final class Actions {
                 return "inventory cleared";
             }
             case "air_chunk" -> {
-                if (bool(a, "safe", true)) p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 25));
                 Sweep.start(p, Blocks.AIR, "by " + user);
                 return "chunk deleted";
             }
