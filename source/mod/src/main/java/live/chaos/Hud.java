@@ -32,6 +32,7 @@ public final class Hud {
         boolean film = HudState.cam != null; // only the countdown and the gifts
         if (!film && HudState.showStronghold && HudState.inOverworld) stronghold(g, mc.font, mc.player, delta.getGameTimeDeltaPartialTick(false), now);
         if (!film && HudState.showTimer && HudState.chunkEnabled) timer(g, mc.font, now);
+        if (!film && HudState.showTimer && HudState.likesOn) likes(g, mc.font, now);
         if (HudState.showFeed) feed(g, mc.font, now);
         HudState.Wheel wheel = HudState.wheel;
         HudState.Title title = HudState.title;
@@ -155,6 +156,29 @@ public final class Hud {
         centred(g, font, secs, bw - side / 2f, 11 - 4 * scale + 1, scale, soon ? accent : TEXT);
         g.fill(1, bh - 3, bw - 1, bh - 1, 0xFF2A2338);
         g.fill(1, bh - 3, 1 + Math.round((bw - 2) * Math.max(0, Math.min(1, HudState.chunkPart))), bh - 1, accent);
+        g.pose().popMatrix();
+    }
+
+    private static int lastLikes;
+    private static long likedAt;
+
+    private static void likes(GuiGraphics g, Font font, long now) {
+        int have = HudState.likeHave, need = HudState.likeNeed;
+        boolean off = !HudState.connected, peaceful = HudState.likePeaceful;
+        String name = "Next " + fit(font, HudState.likeMob, 110), count = have + "/" + need;
+        String by = off ? "Chunk Vote app is not connected" : peaceful ? "The world is on Peaceful" : HudState.likeWaiting > 0 ? HudState.likeWaiting + " more on the way" : HudState.likesPaused ? "Likes are paused" : "Tap to like!";
+        int x = HudState.likeIcon.isEmpty() ? 7 : 25, side = (int) (font.width(need + "/" + need) * 1.4f) + 12, bh = 27;
+        int bw = Math.max(96, x + Math.max((int) (font.width(name) * 1.1f), (int) (font.width(by) * .85f)) + side);
+        begin(g, HudState.timerSpot, bw, bh);
+        panel(g, 0, 0, bw, bh, PANEL);
+        if (x > 7) icon(g, HudState.likeIcon, 5, 4.5f, 1);
+        text(g, font, name, x, 4, 1.1f, TEXT);
+        text(g, font, by, x, 15, .85f, off || peaceful ? 0xFFFF8A7A : DIM);
+        if (have != lastLikes) { lastLikes = have; likedAt = now; }
+        float scale = 1.4f + .3f * Math.max(0, 1 - (now - likedAt) / 220f);
+        centred(g, font, count, bw - side / 2f, 11 - 4 * scale + 1, scale, TEXT);
+        g.fill(1, bh - 3, bw - 1, bh - 1, 0xFF2A2338);
+        g.fill(1, bh - 3, 1 + Math.round((bw - 2) * Math.max(0, Math.min(1, have / (float) need))), bh - 1, 0xFFFF5C8A);
         g.pose().popMatrix();
     }
 

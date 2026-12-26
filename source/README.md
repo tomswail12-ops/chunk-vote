@@ -21,6 +21,7 @@ The game has its own folder, so your normal worlds and mods are not touched. Use
 - End portals, their frames and the fountain in the End always survive. You can always jump out of a nuke crater. Only the air chunk removes bedrock, so you can fall into the void.
 - Nukes and black holes kill you even with a totem. Each one has a switch for that, and nukes have a size slider. With "Camera follows it" on, a camera films the nuke until it lands on your head and explodes. With it off you keep your own view, which tilts up at the end.
 - Sounds play from this app, so your stream has to capture your PC's sound. Your own files are kept in `%APPDATA%\TikTok Chaos\sounds`. A voice says the block when your chunk changes: "Brian" with your own StreamElements key (Sounds page), otherwise a Windows voice.
+- Two game modes on the Play page: viewers type blocks, or likes spawn zombies (exactly one for every 10 likes, you can change the number).
 - "food", "pearl" and "eye" in chat give you the item every time, also inside a longer message. Change the words on the Chat page.
 - Gifts sent while you are dead wait until you respawn.
 

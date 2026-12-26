@@ -33,6 +33,7 @@ public final class ChaosClient implements ClientModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register(server -> Engine.tick(server, Minecraft.getInstance().getUser().getProfileId()));
         ServerEntityEvents.ENTITY_LOAD.register((e, level) -> { if (e.getTags().contains(DisplayCube.TAG)) Engine.add(() -> { e.discard(); return false; }); });
+        ServerEntityEvents.ENTITY_LOAD.register((e, level) -> Likes.loaded(e));
         // A chunk of TNT that goes off would light tens of thousands at once and freeze the game for minutes. The rest just disappears.
         List<PrimedTnt> lit = new ArrayList<>();
         ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {

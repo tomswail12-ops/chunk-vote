@@ -313,7 +313,7 @@ speechSynthesis.onvoiceschanged = drawVoices;
 // ---- screen layout ----
 // Sizes are in Minecraft's own units: a full HD screen is 480 x 270 of them at the usual GUI size.
 const BOXES = [
-  { id: 'stronghold', label: 'Stronghold', w: 98, h: 30, size: 11, text: '➤  822 m' }, { id: 'timer', label: 'Next chunk', w: 100, h: 23, size: 8, text: 'Diamond Block in 42s' },
+  { id: 'stronghold', label: 'Stronghold', w: 98, h: 30, size: 11, text: '➤  822 m' }, { id: 'timer', label: 'Next chunk or zombie', w: 100, h: 23, size: 8, text: 'Diamond Block in 42s' },
   { id: 'feed', label: 'Gifts sent', w: 300, h: 56, size: 9, text: 'mia (Rose): 1x Zombie' },
 ];
 const STAGE = { w: 480, h: 270 };
@@ -376,6 +376,20 @@ for (const el of document.querySelectorAll('[data-bind]')) {
     save();
   });
 }
+// ---- game mode ----
+let likes = boot.likes;
+function showMode() {
+  const on = settings.mode === 'likes', { need, mob } = settings.likes;
+  for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', b.dataset.mode === settings.mode);
+  $('#likes').hidden = $('#chunkoff').hidden = !on;
+  $('.meter i').style.width = `${Math.min(100, likes / need * 100)}%`;
+  $('.meter span').textContent = `${likes} of ${need} likes for the next ${title(mob)}`;
+}
+for (const b of document.querySelectorAll('#modes button')) b.onclick = () => { settings.mode = b.dataset.mode; save(); showMode(); told = ''; showSteps(); };
+$('#likemob').append(...mobs.map((m) => h('option', { value: m }, title(m)))); $('#likemob').value = settings.likes.mob;
+$('#likemob').onchange = (e) => { settings.likes.mob = e.target.value; save(); showMode(); };
+$('#likes').addEventListener('change', showMode);
+for (const b of document.querySelectorAll('[data-likes]')) b.onclick = async () => { await saveNow(); if (await chaos.fakeLikes(+b.dataset.likes) !== true) toast(settings.active ? 'Open a singleplayer world first.' : 'Switch on "Gifts and chat active" first.'); };
 $('#active').checked = settings.active;
 $('#active').onchange = (e) => { settings.active = e.target.checked; save(); };
 $('#folder').onclick = () => chaos.openFolder();
@@ -413,7 +427,7 @@ function showSteps() {
   set('world', world ? 'ok' : game.connected ? 'busy' : '', game.multiplayer ? 'Singleplayer only' : game.inWorld ? (game.paused ? 'Game paused' : 'You are in') : game.connected ? 'Open one now' : 'Not open');
   $('#headline').textContent = on && world ? 'You are live. Good luck!' : game.connected && !game.inWorld ? 'Now open a world' : world ? 'Minecraft is ready. Connect TikTok' : on ? 'TikTok is on. Now hit play' : 'Go live, then hit play';
   // While Minecraft runs, the line below says what is going on now instead of what the button does.
-  const m = $('#playmsg'), now = !game.connected ? '' : world ? (on ? 'Viewers can vote for blocks and send gifts now.' : 'Fill in your TikTok name below and press Connect.') : 'Open or make a singleplayer world. Gifts that arrive before that wait for you.';
+  const m = $('#playmsg'), now = !game.connected ? '' : world ? (on ? settings.mode === 'likes' ? 'Viewers can like and send gifts now.' : 'Viewers can vote for blocks and send gifts now.' : 'Fill in your TikTok name below and press Connect.') : 'Open or make a singleplayer world. Gifts that arrive before that wait for you.';
   if (now !== told) { m.className = ''; m.textContent = now || playText; told = now; }
   $('#playbtn').classList.toggle('quiet', !!game.connected);
   updates.refresh();
@@ -455,8 +469,9 @@ chaos.on((type, d) => {
   else if (type === 'game') showGame(d);
   else if (type === 'play') { $('#playmsg').className = ''; $('#playmsg').textContent = d.message; }
   else if (type === 'update') updates.show(d);
+  else if (type === 'likes') { likes = d.have; showMode(); if (d.add) feed('change', icon('mob'), h('span', {}, `${d.need * d.add} likes: `, h('b', {}, `${d.add > 1 ? `${d.add}x ` : ''}${title(d.mob)}`), `, last like by ${d.user}`)); }
   else if (type === 'chat') feed('chat', icon('chat'), h('span', {}, h('b', {}, d.user), ': ' + d.text));
   else if (type === 'feed') feed('gift', picture(iconOf(d.name, d.coins) || d.icon || ''), h('span', {}, h('b', {}, d.user), ` sent ${d.name}${d.count > 1 ? ` x${d.count}` : ''}`), h('em', { class: d.note ? '' : 'did' }, d.note || d.did));
 });
-drawTriggers(); drawWheel(); drawWords(); drawSounds(); drawVoices(); drawScenery(); drawLayout(); showTikTok(boot.tiktok); showGame(boot.game);
+showMode(); drawTriggers(); drawWheel(); drawWords(); drawSounds(); drawVoices(); drawScenery(); drawLayout(); showTikTok(boot.tiktok); showGame(boot.game);
 setTimeout(() => requestIdleCallback(() => { if (!galleryDrawn) drawGallery(); }), 3500); // after the opening, so that stays smooth

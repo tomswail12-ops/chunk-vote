@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ACTIONS, ChatItems, DEFAULTS, EXTRA_SOUNDS, upgrade } from './core/defaults.js';
 import { GIFT_SOURCE, matchTriggers, parseGiftPage } from './core/gifts.js';
+import { LikeMeter } from './core/likes.js';
 import { Hub } from './core/hub.js';
 import { TikTok } from './core/tiktok.js';
 import { brian, voiceKey } from './core/voice.js';
@@ -43,7 +44,8 @@ let gifts = readJson(files.gifts, null) ?? readJson(asset('gifts.json'), { gifts
 let win;
 const hub = new Hub(), tiktok = new TikTok();
 const send = (type, payload) => { if (win && !win.isDestroyed()) win.webContents.send('event', type, payload); };
-hub.on('status', (s) => { send('game', s); if (s.inWorld) for (const go of held.splice(0)) go(); });
+const meter = new LikeMeter();
+hub.on('status', (s) => { send('game', s); hub.likes(meter.have); if (s.inWorld) for (const go of held.splice(0)) go(); });
 hub.on('played', (p) => send('played', p));
 const about = readJson(path.join(here, '..', 'package.json'), {});
 const updater = new Updater({
@@ -76,6 +78,14 @@ function onGift(g) {
   const did = hits.map((t) => ACTIONS.find((a) => a.id === t.action)?.label).join(', ');
   send('feed', { ...g, did, note: !settings.active ? 'gifts are paused' : !hits.length ? 'no action set' : waits ? 'waits until you open a world' : !delivered ? 'game not running' : '' });
 }
+/** Likes only count while the streamer is in a world: nobody should start with a crowd of zombies. */
+function onLike({ user, count }) {
+  if (settings.mode !== 'likes' || !settings.active || !hub.status.inWorld || hub.status.multiplayer) return false;
+  const { need, mob } = settings.likes, add = meter.add(count, need);
+  hub.likes(meter.have, add, user);
+  send('likes', { user, have: meter.have, need, mob, add });
+  return true;
+}
 const chatItems = new ChatItems();
 function onChat(c) {
   if (!settings.active) return send('chat', c);
@@ -99,10 +109,11 @@ function soundPath(id) {
 }
 tiktok.on('gift', onGift);
 tiktok.on('chat', onChat);
+tiktok.on('like', onLike);
 
 const handlers = {
-  init: () => ({ settings, gifts, actions: ACTIONS, extraSounds: EXTRA_SOUNDS, defaultPos: DEFAULTS.hud.pos, sounds: listSounds(), mobs: readJson(asset('mobs.json'), []), tiktok: tiktok.state, game: hub.status, source: GIFT_SOURCE }),
-  save: (next) => { settings = { ...settings, ...next, token: settings.token }; hub.configure(settings); writeJson(files.settings, settings); },
+  init: () => ({ settings, gifts, actions: ACTIONS, extraSounds: EXTRA_SOUNDS, defaultPos: DEFAULTS.hud.pos, sounds: listSounds(), mobs: readJson(asset('mobs.json'), []), tiktok: tiktok.state, game: hub.status, likes: meter.have, source: GIFT_SOURCE }),
+  save: (next) => { settings = { ...settings, ...next, token: settings.token }; hub.configure(settings); if (!onLike({ user: 'Everyone', count: 0 })) hub.likes(meter.have); writeJson(files.settings, settings); },
   connect: () => tiktok.connect(settings.username, settings.apiKey),
   disconnect: () => tiktok.disconnect(),
   test: (action, params, sound = '') => (hub.status.connected && !hub.status.inWorld ? 'world' : hub.action(action, params, 'Test', '', 1, { sound })),
@@ -127,6 +138,7 @@ const handlers = {
   removeSound: (id) => { if (id.startsWith('my:')) fs.rmSync(soundPath(id), { force: true }); return { sounds: listSounds() }; },
   fakeGift: (g) => onGift({ user: 'Test viewer', count: 1, ...g }),
   fakeChat: (text) => onChat({ user: 'Test viewer', text }),
+  fakeLikes: (count) => onLike({ user: 'Test viewer', count }),
   openFolder: () => { fs.mkdirSync(files.game, { recursive: true }); return shell.openPath(files.game); },
   refreshGifts: async () => {
     const r = await web.fetch(GIFT_SOURCE, { signal: AbortSignal.timeout(20_000) });

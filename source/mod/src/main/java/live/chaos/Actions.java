@@ -310,28 +310,39 @@ public final class Actions {
                 if (!p.isAlive() || p.isRemoved()) return false;
                 if (age++ % 2 == 1) return true;
                 for (int i = 0; i < Math.max(1, Math.min(4, n / 12)) && left > 0; i++, left--) {
-                    BlockPos at = freeSpot(p, type);
-                    Entity e = type.create(p.level(), at0 -> {}, at, EntitySpawnReason.EVENT, false, false);
-                    if (e == null) continue;
-                    e.setCustomName(Component.literal(user));
-                    e.setCustomNameVisible(true);
-                    if (e instanceof Mob m && type.is(EntityTypeTags.BURN_IN_DAYLIGHT) && m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
-                        m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.STONE_BUTTON)); // hardly visible, but a zombie somebody paid for does not burn up in the sun
-                        m.setDropChance(EquipmentSlot.HEAD, 0);
-                    }
-                    if (!p.level().addFreshEntity(e)) continue;
-                    Vec3 c = Vec3.atBottomCenterOf(at);
-                    float wide = Math.max(.8f, e.getBbWidth());
-                    p.level().sendParticles(ParticleTypes.POOF, c.x, c.y + e.getBbHeight() / 2, c.z, 14, wide / 2, e.getBbHeight() / 3, wide / 2, .03);
-                    p.level().sendParticles(ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER, c.x, c.y + .1, c.z, 12, wide / 2, .1, wide / 2, .02);
-                    Glow.ring(p.level(), c, wide * 1.8, rgb, 800);
-                    Glow.pillar(p.level(), c, wide * .7, e.getBbHeight() + 4, rgb, 900);
-                    if (age < 60) sound(p, SoundEvents.TRIAL_SPAWNER_SPAWN_MOB, .8f, .9f + p.getRandom().nextFloat() * .3f);
+                    spawn(p, type, user, rgb, age < 60, null);
                 }
                 return left > 0;
             }
         });
         return n == 1 ? name : n + "x " + name;
+    }
+
+    /** One mob with a viewer's name on it, in front of the player. @param tag saved with the mob, or null @return null if it could not be added to the world */
+    static Entity spawn(ServerPlayer p, EntityType<?> type, String user, int rgb, boolean loud, String tag) {
+        BlockPos at = freeSpot(p, type);
+        Entity e = type.create(p.level(), at0 -> {}, at, EntitySpawnReason.EVENT, false, false);
+        if (e == null) return null;
+        e.setCustomName(Component.literal(user));
+        e.setCustomNameVisible(true);
+        if (e instanceof Mob m && type.is(EntityTypeTags.BURN_IN_DAYLIGHT) && m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+            m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.STONE_BUTTON)); // hardly visible, but a zombie somebody paid for does not burn up in the sun
+            m.setDropChance(EquipmentSlot.HEAD, 0);
+        }
+        if (tag != null) e.addTag(tag);
+        if (!p.level().addFreshEntity(e)) return null;
+        try { show(p, e, at, rgb, loud); } catch (RuntimeException ex) { Engine.LOG.error("Spawn effect failed", ex); } // the mob is there all the same
+        return e;
+    }
+
+    private static void show(ServerPlayer p, Entity e, BlockPos at, int rgb, boolean loud) {
+        Vec3 c = Vec3.atBottomCenterOf(at);
+        float wide = Math.max(.8f, e.getBbWidth());
+        p.level().sendParticles(ParticleTypes.POOF, c.x, c.y + e.getBbHeight() / 2, c.z, 14, wide / 2, e.getBbHeight() / 3, wide / 2, .03);
+        p.level().sendParticles(ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER, c.x, c.y + .1, c.z, 12, wide / 2, .1, wide / 2, .02);
+        Glow.ring(p.level(), c, wide * 1.8, rgb, 800);
+        Glow.pillar(p.level(), c, wide * .7, e.getBbHeight() + 4, rgb, 900);
+        if (loud) sound(p, SoundEvents.TRIAL_SPAWNER_SPAWN_MOB, .8f, .9f + p.getRandom().nextFloat() * .3f);
     }
 
     /** Close to the player, somewhere the mob will not suffocate. Falls back to the player's own spot. */
@@ -507,7 +518,7 @@ public final class Actions {
 
     private static String percent(double p) { return (p < 10 ? String.format(java.util.Locale.ROOT, "%.1f", p).replace(".0", "") : Math.round(p)) + "%"; }
 
-    private static ItemStack icon(JsonObject seg) {
+    static ItemStack icon(JsonObject seg) {
         JsonObject a = seg.has("params") ? seg.getAsJsonObject("params") : new JsonObject();
         String id = switch (str(seg, "action", "")) {
             case "mob" -> str(a, "mob", "creeper") + "_spawn_egg";
@@ -549,7 +560,7 @@ public final class Actions {
 
     // ---- helpers ----
 
-    private static final int GOOD = 0x55FF88, BAD = 0xFF4A3D, PURPLE = 0xB06CFF, PINK = 0xFF7BAA;
+    static final int GOOD = 0x55FF88, BAD = 0xFF4A3D, PURPLE = 0xB06CFF, PINK = 0xFF7BAA;
 
     private interface Drop { Entity at(ServerLevel level, Vec3 pos); }
 

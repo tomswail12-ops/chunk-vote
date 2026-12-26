@@ -141,6 +141,7 @@ public final class Engine {
             try { Actions.run(player, e, false); } catch (RuntimeException ex) { LOG.error("Action {} failed", e.action(), ex); }
         }
         tickChunk(player);
+        try { Likes.tick(player); } catch (RuntimeException e) { LOG.error("Spawning for likes failed", e); Likes.rest(); }
         tickStronghold(player);
     }
 
@@ -164,18 +165,20 @@ public final class Engine {
         added.clear();
         // Gifts that did not get their turn yet stay for the next world.
         chatItems.clear();
-        inbox.removeIf(m -> !"config".equals(str(m, "type", "")));
+        tickWithoutWorld();
         searchedFrom = null;
         locateTimer = 0;
         ticksLeft = interval;
         Actions.reset();
+        Likes.stop();
         HudState.resetWorld();
     }
 
-    /** Settings must apply even on the title screen; gifts sent there are dropped rather than stacked up. */
+    /** Settings must apply even on the title screen, and mobs that likes earned wait for the next world; gifts sent there are dropped rather than stacked up. */
     public static void tickWithoutWorld() {
         for (JsonObject m; (m = inbox.poll()) != null; ) {
-            try { if ("config".equals(str(m, "type", ""))) handle(m); } catch (RuntimeException e) { LOG.warn("Bad config", e); }
+            String type = str(m, "type", "");
+            try { if (type.equals("config") || type.equals("likes")) handle(m); } catch (RuntimeException e) { LOG.warn("Bad config", e); }
         }
     }
 
@@ -193,6 +196,7 @@ public final class Engine {
                     queue.add(new Event(e.action(), e.params(), e.user(), e.gift(), 1, e.sound()));
             }
             case "chat" -> chat(str(m, "text", ""), str(m, "user", "someone"));
+            case "likes" -> Likes.receive(m);
             case "config" -> config(m);
             case "info" -> HudState.feed(str(m, "text", ""));
             default -> {}
@@ -241,6 +245,7 @@ public final class Engine {
                 HudState.feedSpot = spot(p, "feed", HudState.feedSpot);
             }
         }
+        if (m.has("likes")) Likes.config(m.getAsJsonObject("likes"));
         if (m.has("wheel")) wheel = m.getAsJsonArray("wheel");
     }
 

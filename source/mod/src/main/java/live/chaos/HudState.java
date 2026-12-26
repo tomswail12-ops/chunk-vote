@@ -60,6 +60,13 @@ public final class HudState {
     public static volatile float chunkPart; // how much of the wait is left, 1 to 0
     public static volatile String chunkBlock = "", chunkBy = "";
     public static volatile ItemStack chunkIcon = ItemStack.EMPTY;
+
+    // likes spawn mobs
+    static volatile boolean likesOn, likesPaused, likePeaceful;
+    static volatile int likeHave, likeNeed = 10, likeWaiting;
+    static volatile String likeMob = "Zombie";
+    static volatile ItemStack likeIcon = ItemStack.EMPTY;
+
     public static final long TITLE_MS = 2600;
     public static volatile Title title;
 
@@ -82,6 +89,17 @@ public final class HudState {
         synchronized (FEED) {
             FEED.addLast(new Feed(icon, user, text, System.currentTimeMillis(), small));
             while (FEED.size() > 4) FEED.removeFirst();
+        }
+    }
+
+    private static Feed lastLikes;
+
+    /** Only the newest line about likes stays, so that they never push the gifts away. */
+    static void likeFeed(ItemStack icon, String user, String text) {
+        synchronized (FEED) {
+            FEED.removeIf(f -> f == lastLikes);
+            feed(icon, user, text, true);
+            lastLikes = FEED.peekLast();
         }
     }
 

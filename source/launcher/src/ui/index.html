@@ -43,6 +43,22 @@
           <form id="connect"><input id="username" placeholder="@yourname" autocomplete="off" spellcheck="false" aria-label="TikTok username"><button id="connectbtn" class="main">Connect</button></form>
           <p id="ttmsg" class="hint" role="status">Start your LIVE first. No password is needed.</p>
         </div>
+        <div class="card form">
+          <h3>Game mode</h3>
+          <div class="modes" id="modes">
+            <button data-mode="blocks"><b>Block votes</b><span>Viewers type a block and your chunk turns into it</span></button>
+            <button data-mode="likes"><b>Likes spawn zombies</b><span>Every few likes a zombie comes for you</span></button>
+          </div>
+          <p class="hint">Gifts work the same in both.</p>
+          <div id="likes" class="form">
+            <label>Likes for each one <span class="row"><input type="number" min="1" max="100000" data-bind="likes.need"> likes</span></label>
+            <label>What spawns <select id="likemob"></select></label>
+            <label>Most alive at once <span class="row"><input type="number" min="1" max="200" data-bind="likes.max"> the rest waits its turn</span></label>
+            <div class="meter"><i></i><span></span></div>
+            <div class="row"><button data-likes="1">Test 1 like</button><button data-likes="10">Test 10 likes</button></div>
+            <p class="hint">Likes count while you are in a world. TikTok sends them in small groups, so one can show up a few seconds late.</p>
+          </div>
+        </div>
         <div class="card">
           <h3>Try it without a gift</h3>
           <p class="hint">Works while you are inside a singleplayer world.</p>
@@ -51,7 +67,7 @@
       </div>
       <div class="card feedcard">
         <div class="head"><h3>Live feed</h3><div class="tabs" id="feedtabs"><button aria-pressed="true" data-show="all">All</button><button aria-pressed="false" data-show="gifts">Gifts only</button></div></div>
-        <ul id="feed"><li class="empty">Gifts and chat show up here once you are connected.</li></ul>
+        <ul id="feed"><li class="empty">Gifts, chat and likes show up here once you are connected.</li></ul>
       </div>
     </div>
   </section>
@@ -73,6 +89,7 @@
     <div class="cols even">
       <div class="card form">
         <h3>Chunk changer</h3>
+        <p class="hint" id="chunkoff">Off right now, because likes spawn zombies. Switch the game mode on the Play page.</p>
         <label class="switch"><input type="checkbox" data-bind="chunk.enabled"><b></b>Turn my chunk into the block viewers type</label>
         <label>Change every <span class="row"><input type="number" min="3" max="3600" data-bind="chunk.interval"> seconds</span></label>
         <label>Which block wins <select data-bind="chunk.mode"><option value="latest">The last block typed</option><option value="votes">The block with the most votes</option></select></label>

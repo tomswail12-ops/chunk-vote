@@ -1,10 +1,11 @@
 {
-  "version": "2.0.2",
+  "version": "2.1.0",
   "engine": "45.8.2",
-  "file": "chunk-vote-2.0.2.zip",
-  "size": 5261259,
-  "sha256": "77ec4d1f76445a01e751eb56613f10f0a9116f80194c8eeb252a36d1c02bd098",
+  "file": "chunk-vote-2.1.0.zip",
+  "size": 5281708,
+  "sha256": "9c60e569713cb173bd45324ac9f8038af54d30bcb71ba6456622fbec8b005097",
   "notes": [
-    "Viewers can no longer pick bamboo, cobwebs, doors, trapdoors or end rods"
+    "New game mode: likes spawn zombies. Every 10 likes brings one, and you choose the number and the mob on the Play page",
+    "Gifts, nukes and black holes work the same in both modes"
   ]
 }

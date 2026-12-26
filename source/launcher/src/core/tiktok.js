@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { TikTokLiveConnection, SignConfig } from 'tiktok-live-connector';
 import { ComboCounter, readGift, readUser } from './gifts.js';
+import { LikeTotal } from './likes.js';
 
 export const cleanName = (s) => s.trim().replace(/^https?:\/\/(www\.)?tiktok\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '');
 
@@ -14,7 +15,7 @@ export function explain(err) {
 }
 
 export class TikTok extends EventEmitter {
-  #conn = null; #want = false; #timer = null; #tries = 0; #worked = false; #combos = new ComboCounter();
+  #conn = null; #want = false; #timer = null; #tries = 0; #worked = false; #combos = new ComboCounter(); #likes = new LikeTotal();
   state = { phase: 'off', message: '' };
 
   constructor(make = (name, opts) => new TikTokLiveConnection(name, opts)) { super(); this.make = make; }
@@ -27,6 +28,7 @@ export class TikTok extends EventEmitter {
     this.#want = true;
     this.#tries = 0;
     this.#worked = false;
+    this.#likes = new LikeTotal(); // kept while reconnecting, so likes given in between still count
     SignConfig.apiKey = apiKey || undefined;
     await this.#open(name, apiKey);
   }
@@ -41,6 +43,11 @@ export class TikTok extends EventEmitter {
       if (!mine()) return;
       const count = this.#combos.delta(e);
       if (count > 0) this.emit('gift', { user: readUser(e), ...readGift(e), count });
+    });
+    c.on('like', (e) => {
+      if (!mine()) return;
+      const count = this.#likes.delta(e, String(c.roomId ?? ''));
+      if (count > 0) this.emit('like', { user: readUser(e), count });
     });
     c.on('streamEnd', () => { if (mine()) { this.#want = false; this.#set('off', 'The LIVE has ended.'); } });
     c.on('disconnected', () => { if (mine() && this.state.phase === 'on') this.#retry(name, apiKey); });

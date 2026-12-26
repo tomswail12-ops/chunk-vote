@@ -33,11 +33,13 @@ export class Hub extends EventEmitter {
   #send(o) { if (this.#game?.readyState !== 1) return false; this.#game.send(JSON.stringify(o)); return true; }
 
   configure(s) {
-    this.#config = { type: 'config', chunk: { ...s.chunk, enabled: s.chunk.enabled && s.active !== false }, hud: s.hud, wheel: s.wheel.filter((w) => w.on) };
+    this.#config = { type: 'config', chunk: { ...s.chunk, enabled: s.mode !== 'likes' && s.chunk.enabled && s.active !== false }, likes: { ...s.likes, enabled: s.mode === 'likes', paused: s.active === false }, hud: s.hud, wheel: s.wheel.filter((w) => w.on) };
     this.#send(this.#config);
   }
   action(action, params, user, gift = '', count = 1, extra = {}) { return this.#send({ type: 'action', action, params, user, gift, count, ...extra }); }
   chat(text, user) { return this.#send({ type: 'chat', text: text.slice(0, 200), user }); }
+  /** @param have likes towards the next mob; @param add mobs to spawn now */
+  likes(have, add = 0, user = '') { return this.#send({ type: 'likes', have, add, user }); }
   /** A line in the game itself, because the streamer does not see this app while playing. */
   info(text) { return this.#send({ type: 'info', text }); }
   stop() { this.#game?.terminate(); this.#wss?.close(); }

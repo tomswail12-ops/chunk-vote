@@ -93,6 +93,8 @@ export const DEFAULTS = {
     ['Money Gun', 500, 'blackhole'],
     ['Galaxy', 1000, 'nuke'],
   ].map(([gift, coins, action, params]) => ({ gift, coins, action, params: { ...defaultParams(action), ...params }, on: true })),
+  mode: 'blocks', // or 'likes': likes spawn mobs, and typed blocks do nothing
+  likes: { need: 10, mob: 'zombie', max: 30 },
   chunk: {
     enabled: true, interval: 60, mode: 'latest', keepLast: true, anywhere: false,
     blocked: ['air', 'cave_air', 'void_air', 'barrier', 'light', 'structure_void', 'command_block', 'chain_command_block', 'repeating_command_block', 'bedrock', 'end_portal', 'end_gateway', 'nether_portal'],
@@ -122,12 +124,17 @@ export const DEFAULTS = {
   ]),
 };
 
+/** A number that can be used as it is, even if the settings file was damaged. */
+const whole = (v, max, usual) => (Number.isFinite(v) && v >= 1 ? Math.min(max, Math.round(v)) : usual);
+
 /** Fills in whatever an older settings file does not have yet. The user's own choices stay. */
 export function upgrade(saved = {}) {
   const d = structuredClone(DEFAULTS), from = saved.version ?? 1;
   const s = {
     ...d, ...structuredClone(saved), version: 6,
     chunk: { ...d.chunk, ...saved.chunk },
+    mode: saved.mode === 'likes' ? 'likes' : 'blocks',
+    likes: { need: whole(saved.likes?.need, 100_000, d.likes.need), max: whole(saved.likes?.max, 200, d.likes.max), mob: (typeof saved.likes?.mob === 'string' && saved.likes.mob) || d.likes.mob },
     hud: { ...d.hud, ...saved.hud, pos: { ...d.hud.pos, ...saved.hud?.pos } },
     chatItems: { ...d.chatItems, ...saved.chatItems },
     sounds: { ...d.sounds, ...saved.sounds, actions: { ...d.sounds.actions, ...saved.sounds?.actions } },

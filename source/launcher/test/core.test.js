@@ -8,6 +8,7 @@ import WebSocket from 'ws';
 import { ACTIONS, ChatItems, DEFAULTS, EXTRA_SOUNDS, normalise, upgrade } from '../src/core/defaults.js';
 import { ComboCounter, matchTriggers, parseGiftPage } from '../src/core/gifts.js';
 import { brian, voiceKey } from '../src/core/voice.js';
+import { LikeMeter, LikeTotal } from '../src/core/likes.js';
 import { Hub } from '../src/core/hub.js';
 import { TikTok, cleanName } from '../src/core/tiktok.js';
 import { addProfile, pickVersion, UserError, writeOptions } from '../src/core/install.js';
@@ -219,4 +220,44 @@ test('updating from inside the app: new folder, checked download, old version re
   const evil = Buffer.from(zip); let i; while ((i = evil.indexOf('app.asar.unpacked/mods/m.jar')) >= 0) evil.write('../../', i);
   assert.throws(() => [...unzip(evil)], /bad file name/);
   fs.rmSync(base, { recursive: true });
+});
+
+test('likes: the total decides, whatever TikTok leaves out or sends late', () => {
+  const t = new LikeTotal(), d = (count, total, room = 'a') => t.delta({ count, total: String(total) }, room);
+  assert.equal(d(3, 1000), 3); // what was there before does not count
+  assert.equal(d(2, 1010), 10); // 8 likes were never announced
+  assert.equal(d(5, 1006), 0); // late message
+  assert.equal(d(5, 1010), 0); // same one again
+  assert.equal(d(4, 0), 4); assert.equal(d(1, 1015), 1); // one without a total
+  assert.equal(d(2, 2, 'b'), 2); // a new LIVE starts from zero
+  assert.equal(new LikeTotal().delta({}, ''), 0);
+});
+test('likes: exactly one zombie for every 10', () => {
+  const m = new LikeMeter();
+  for (let i = 1; i <= 9; i++) assert.equal(m.add(1, 10), 0);
+  assert.equal(m.add(1, 10), 1); assert.equal(m.have, 0);
+  assert.equal(m.add(35, 10), 3); assert.equal(m.have, 5); assert.equal(m.add(5, 10), 1);
+  let total = 0, mobs = 0; const n = new LikeMeter(), t = new LikeTotal(); // messages lost, shuffled and repeated
+  for (let i = 0; i < 5000; i++) {
+    const c = 1 + i * 7 % 15; total += c;
+    if (i % 3 && i !== 4999) continue;
+    mobs += n.add(t.delta({ count: c, total: i ? total : c }, ''), 10);
+    if (i % 5 === 0) mobs += n.add(t.delta({ count: 3, total: total - 4 }, ''), 10);
+  }
+  assert.equal(mobs, Math.floor(total / 10)); assert.equal(n.have, total % 10);
+});
+test('likes: tiktok events, also over a reconnect', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let last; const got = [], tt = new TikTok(() => (last = Object.assign(new EventEmitter(), { roomId: '7', connect: async () => ({}), disconnect: async () => {} })));
+  tt.on('like', (l) => got.push(l.count));
+  await tt.connect('someone'); last.emit('like', { user: { nickname: 'Ann' }, count: 4, total: '104' });
+  const old = last; last.emit('disconnected'); t.mock.timers.tick(60_000); for (let i = 0; i < 5; i++) await null;
+  old.emit('like', { count: 5, total: '109' }); last.emit('like', { count: 1, total: '115' });
+  assert.deepEqual(got, [4, 11]);
+});
+test('likes: a damaged settings file cannot stop the zombies', () => {
+  for (const bad of [0, -3, null, 'abc', '', NaN]) assert.deepEqual(upgrade({ mode: 'x', likes: { need: bad, max: bad, mob: null } }).likes, { need: 10, max: 30, mob: 'zombie' });
+  assert.equal(upgrade({ mode: 'x' }).mode, 'blocks');
+  const s = upgrade({ mode: 'likes', likes: { need: 25, mob: 'husk' } }); assert.equal(s.mode, 'likes'); assert.deepEqual(s.likes, { need: 25, max: 30, mob: 'husk' });
+  const m = new LikeMeter(); m.add(9, 10); assert.equal(m.add(0, 5), 1); assert.equal(m.have, 4); // fewer likes needed from now on
 });
