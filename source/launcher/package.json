@@ -4,6 +4,7 @@
   "version": "2.0.2",
   "description": "Launcher that turns TikTok LIVE gifts and chat into Minecraft events",
   "author": "Chunk Vote",
+  "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "main": "src/main.js",
@@ -27,6 +28,8 @@
       "src/**",
       "assets/**",
       "package.json",
+      "LICENSE",
+      "THIRD-PARTY.md",
       "!node_modules/**/*.{map,d.ts,md}"
     ],
     "asarUnpack": [

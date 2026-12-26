@@ -33,3 +33,7 @@ The game has its own folder, so your normal worlds and mods are not touched. Use
 Raise the version in `mod/build.gradle` and `launcher/package.json` first. Everything in `release/` goes to the GitHub repository `chunk-vote`; the app finds the update through `latest.json`.
 
 The included sounds and the rocket are original, made by `tools/make_sounds.py` and `tools/make_nuke.py`.
+
+## Licence
+
+Copyright (C) 2026 tomswail12-ops. Chunk Vote is free software under the GNU Affero General Public License, version 3 only (`LICENSE`), without any warranty. `THIRD-PARTY.md` lists the work of others in it.

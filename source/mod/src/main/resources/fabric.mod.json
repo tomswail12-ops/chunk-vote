@@ -3,6 +3,7 @@
   "id": "tiktokchaos",
   "version": "${version}",
   "name": "Chunk Vote",
+  "license": "AGPL-3.0-only",
   "description": "TikTok LIVE gifts and chat change your singleplayer world.",
   "environment": "client",
   "entrypoints": { "client": ["live.chaos.ChaosClient"] },
