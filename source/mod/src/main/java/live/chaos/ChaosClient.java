@@ -28,6 +28,7 @@ public final class ChaosClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         Bridge bridge = new Bridge(FabricLoader.getInstance().getConfigDir().resolve("tiktokchaos.json"));
+        Fullbright.register();
         bridge.start();
         Engine.toLauncher = bridge::send;
 
@@ -51,6 +52,7 @@ public final class ChaosClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             boolean single = mc.getSingleplayerServer() != null;
             HudState.loading = mc.screen instanceof LevelLoadingScreen;
+            Fullbright.tick(mc);
             nukeCam.tick(mc);
             Fx.tick(mc);
             if (!single) Engine.tickWithoutWorld();

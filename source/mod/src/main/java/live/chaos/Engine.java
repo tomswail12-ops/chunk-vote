@@ -248,6 +248,7 @@ public final class Engine {
                 HudState.feedSpot = spot(p, "feed", HudState.feedSpot);
             }
         }
+        Fullbright.config(bool(m, "fullbright", false));
         gameSounds = bool(m, "gameSounds", false);
         if (m.has("likes")) Likes.config(m.getAsJsonObject("likes"));
         if (m.has("wheel")) wheel = m.getAsJsonArray("wheel");

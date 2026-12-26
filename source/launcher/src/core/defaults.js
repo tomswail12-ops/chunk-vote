@@ -87,6 +87,7 @@ export const DEFAULTS = {
   maxRepeat: 10,
   memoryGb: 4,
   speedMods: true,
+  fullbright: true,
   minecraftDir: '',
   // name/coins pairs that exist in assets/gifts.json; a test checks that
   triggers: [

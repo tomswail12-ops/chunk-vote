@@ -33,7 +33,7 @@ export class Hub extends EventEmitter {
   #send(o) { if (this.#game?.readyState !== 1) return false; this.#game.send(JSON.stringify(o)); return true; }
 
   configure(s) {
-    this.#config = { type: 'config', chunk: { ...s.chunk, enabled: s.mode !== 'likes' && s.chunk.enabled && s.active !== false }, likes: { ...s.likes, enabled: s.mode === 'likes' }, gameSounds: s.sounds.game, hud: s.hud, wheel: s.wheel.filter((w) => w.on) };
+    this.#config = { type: 'config', chunk: { ...s.chunk, enabled: s.mode !== 'likes' && s.chunk.enabled && s.active !== false }, likes: { ...s.likes, enabled: s.mode === 'likes' }, gameSounds: s.sounds.game, fullbright: s.fullbright !== false, hud: s.hud, wheel: s.wheel.filter((w) => w.on) };
     this.#send(this.#config);
   }
   action(action, params, user, gift = '', count = 1, extra = {}) { return this.#send({ type: 'action', action, params, user, gift, count, ...extra }); }

@@ -1,10 +1,10 @@
 {
-  "version": "2.1.2",
+  "version": "2.1.3",
   "engine": "45.8.2",
-  "file": "chunk-vote-2.1.2.zip",
-  "size": 5281862,
-  "sha256": "a554f333921d7434db92376ec964d548912e35347d2ec0d194da1771b2cdcf53",
+  "file": "chunk-vote-2.1.3.zip",
+  "size": 5283980,
+  "sha256": "81cd53808e68614b4428d87d7cfec745f0b44528dc4277a955105c852e09dd19",
   "notes": [
-    "Zombies from likes no longer wait: when the limit is reached, the oldest disappears and the new one spawns"
+    "Fullbright: see everything in caves and at night. Switch it in Settings, or press B in the game"
   ]
 }
