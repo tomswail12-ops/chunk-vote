@@ -166,6 +166,12 @@ test('every default sound exists and belongs to something', () => {
     assert.ok([...ACTIONS, ...EXTRA_SOUNDS].some((a) => a.id === what), what);
   }
 });
+test('sounds: nothing plays until it is chosen, and what was chosen stays', () => {
+  assert.ok(Object.values(upgrade().sounds.actions).every((v) => v === 'none')); assert.equal(upgrade().sounds.game, false);
+  const old = upgrade({ version: 6, sounds: { volume: 40, actions: { nuke: 'nuke_siren', mob: 'my:laugh.mp3', heal: 'coin', chat_item: 'coin' } } }).sounds;
+  assert.deepEqual([old.actions.nuke, old.actions.mob, old.actions.heal, old.actions.chat_item, old.volume], ['none', 'my:laugh.mp3', 'coin', 'none', 40]);
+  assert.equal(upgrade({ version: 7, sounds: { actions: { nuke: 'nuke_siren' } } }).sounds.actions.nuke, 'nuke_siren'); // chosen after that
+});
 const total = (list) => Math.round(list.filter((s) => s.on).reduce((t, s) => t + s.chance, 0) * 10) / 10;
 test('wheel chances add up to 100 and keep their proportions', () => {
   assert.equal(total(DEFAULTS.wheel), 100);

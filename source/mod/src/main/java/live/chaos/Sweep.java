@@ -145,7 +145,7 @@ final class Sweep implements Engine.Task {
             }
             if (i == 0 && age % 3 == 1) { // soft clicks that climb with the wave
                 var type = s.getSoundType();
-                level.playSound(null, at.x + .5, at.y + 1, at.z + .5, target.isAir() ? type.getBreakSound() : type.getPlaceSound(), SoundSource.BLOCKS, .55f, (target.isAir() ? 1.1f - age * .04f : .75f + age * .05f));
+                if (Engine.gameSounds) level.playSound(null, at.x + .5, at.y + 1, at.z + .5, target.isAir() ? type.getBreakSound() : type.getPlaceSound(), SoundSource.BLOCKS, .55f, (target.isAir() ? 1.1f - age * .04f : .75f + age * .05f));
             }
         }
     }

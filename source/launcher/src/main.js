@@ -45,7 +45,7 @@ let win;
 const hub = new Hub(), tiktok = new TikTok();
 const send = (type, payload) => { if (win && !win.isDestroyed()) win.webContents.send('event', type, payload); };
 const meter = new LikeMeter();
-hub.on('status', (s) => { send('game', s); hub.likes(meter.have); if (s.inWorld) for (const go of held.splice(0)) go(); });
+hub.on('status', (s) => { send('game', s); if (s.inWorld) for (const go of held.splice(0)) go(); });
 hub.on('played', (p) => send('played', p));
 const about = readJson(path.join(here, '..', 'package.json'), {});
 const updater = new Updater({
@@ -82,7 +82,7 @@ function onGift(g) {
 function onLike({ user, count }) {
   if (settings.mode !== 'likes' || !settings.active || !hub.status.inWorld || hub.status.multiplayer) return false;
   const { need, mob } = settings.likes, add = meter.add(count, need);
-  hub.likes(meter.have, add, user);
+  if (add) hub.likes(add, user);
   send('likes', { user, have: meter.have, need, mob, add });
   return true;
 }
@@ -96,7 +96,7 @@ function onChat(c) {
 }
 
 // Sounds the user added are called "my:<file name>"; the ones that came with the app go by their plain id.
-const SOUND_FILE = /\.(mp3|wav|ogg|m4a|webm|flac)$/i;
+const SOUND_FILE = /\.(mp3|wav|ogg|oga|opus|m4a|aac|webm|weba|flac|mp4|mov)$/i;
 const builtIn = readJson(asset('sounds', 'index.json'), []);
 function listSounds() {
   const own = fs.existsSync(files.sounds) ? fs.readdirSync(files.sounds).filter((f) => SOUND_FILE.test(f)) : [];
@@ -113,7 +113,7 @@ tiktok.on('like', onLike);
 
 const handlers = {
   init: () => ({ settings, gifts, actions: ACTIONS, extraSounds: EXTRA_SOUNDS, defaultPos: DEFAULTS.hud.pos, sounds: listSounds(), mobs: readJson(asset('mobs.json'), []), tiktok: tiktok.state, game: hub.status, likes: meter.have, source: GIFT_SOURCE }),
-  save: (next) => { settings = { ...settings, ...next, token: settings.token }; hub.configure(settings); if (!onLike({ user: 'Everyone', count: 0 })) hub.likes(meter.have); writeJson(files.settings, settings); },
+  save: (next) => { settings = { ...settings, ...next, token: settings.token }; hub.configure(settings); onLike({ user: 'Everyone', count: 0 }); writeJson(files.settings, settings); },
   connect: () => tiktok.connect(settings.username, settings.apiKey),
   disconnect: () => tiktok.disconnect(),
   test: (action, params, sound = '') => (hub.status.connected && !hub.status.inWorld ? 'world' : hub.action(action, params, 'Test', '', 1, { sound })),
@@ -128,12 +128,13 @@ const handlers = {
     return audio;
   },
   addSound: (name, bytes) => {
-    const file = path.basename(name).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(-80);
-    if (!SOUND_FILE.test(file)) return { error: `${file} is not a sound file. Use mp3, wav or ogg.` };
-    if (bytes.byteLength > 20 * 1024 * 1024) return { error: `${file} is larger than 20 MB.` };
+    const { name: base, ext } = path.parse(path.basename(name)), clean = [...base.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')].slice(0, 70).join('').trim() || 'sound';
+    const file = (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(clean) ? `${clean}_` : clean) + ext; // names Windows keeps for itself
+    if (!SOUND_FILE.test(file)) return { error: `${name} is not a sound file. Use an mp3, wav, ogg or mp4.` };
+    if (bytes.byteLength > 50 * 1024 * 1024) return { error: `${name} is larger than 50 MB.` };
     fs.mkdirSync(files.sounds, { recursive: true });
     fs.writeFileSync(path.join(files.sounds, file), Buffer.from(bytes));
-    return { sounds: listSounds() };
+    return { sounds: listSounds(), id: `my:${file}` };
   },
   removeSound: (id) => { if (id.startsWith('my:')) fs.rmSync(soundPath(id), { force: true }); return { sounds: listSounds() }; },
   fakeGift: (g) => onGift({ user: 'Test viewer', count: 1, ...g }),

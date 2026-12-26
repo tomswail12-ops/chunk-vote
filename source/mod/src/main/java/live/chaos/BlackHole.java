@@ -83,7 +83,7 @@ final class BlackHole implements Engine.Task {
         return false;
     }
 
-    private void sound(SoundEvent s, float volume, float pitch) { level.playSound(null, c.x, c.y, c.z, s, SoundSource.AMBIENT, volume, pitch); }
+    private void sound(SoundEvent s, float volume, float pitch) { if (Engine.gameSounds) level.playSound(null, c.x, c.y, c.z, s, SoundSource.AMBIENT, volume, pitch); }
 
     private void tear(BlockPos p, BlockState s) {
         Vec3 d = p.getCenter().subtract(c);

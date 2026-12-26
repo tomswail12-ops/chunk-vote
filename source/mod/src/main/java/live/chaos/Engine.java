@@ -60,6 +60,9 @@ public final class Engine {
 
     public record Event(String action, JsonObject params, String user, String gift, int count, String sound) {}
 
+    /** Whether effects also make Minecraft's own sounds. */
+    static volatile boolean gameSounds;
+
     static volatile Consumer<JsonObject> toLauncher = o -> {};
 
     /** The launcher plays the sounds. It hears about an effect when it really starts, not when the gift arrived. */
@@ -245,6 +248,7 @@ public final class Engine {
                 HudState.feedSpot = spot(p, "feed", HudState.feedSpot);
             }
         }
+        gameSounds = bool(m, "gameSounds", false);
         if (m.has("likes")) Likes.config(m.getAsJsonObject("likes"));
         if (m.has("wheel")) wheel = m.getAsJsonArray("wheel");
     }

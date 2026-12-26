@@ -24,9 +24,11 @@ final class Likes {
     /** On every mob from likes, and saved with it: so it still counts after a trip to the Nether, a restart, or turning into a drowned. */
     private static final String TAG = "tiktokchaos_like";
     private static final Set<Entity> alive = new HashSet<>();
-    private static boolean on;
+    private static boolean on, peaceful;
     private static EntityType<?> type = EntityType.ZOMBIE;
-    private static int max = 30, age, hold;
+    private static String name = "Zombie";
+    private static ItemStack icon = ItemStack.EMPTY;
+    private static int need = 10, max = 30, age, hold, soundAt = -100;
 
     private Likes() {}
 
@@ -40,41 +42,34 @@ final class Likes {
         params.addProperty("mob", EntityType.getKey(type).getPath());
         look.addProperty("action", "mob");
         look.add("params", params);
-        ItemStack icon = Actions.icon(look);
-        HudState.likeNeed = Math.max(1, Engine.num(c, "need", 10));
-        HudState.likeMob = type.getDescription().getString();
-        HudState.likeIcon = icon;
-        HudState.likesPaused = Engine.bool(c, "paused", false);
-        HudState.likesOn = on;
+        need = Math.max(1, Engine.num(c, "need", 10));
+        name = type.getDescription().getString();
+        icon = Actions.icon(look);
     }
 
     static void receive(JsonObject m) {
-        HudState.likeHave = Engine.num(m, "have", 0);
         int add = Engine.num(m, "add", 0);
         if (!on || add <= 0) return;
         String user = Engine.str(m, "user", "someone");
         Batch last = waiting.peekLast();
         if (last != null && (last.user.equals(user) || waiting.size() >= 5000)) last.left += add;
         else waiting.add(new Batch(user, add));
-        HudState.likeFeed(HudState.likeIcon, user, (long) HudState.likeNeed * add + " likes: " + (add > 1 ? add + "x " : "") + HudState.likeMob);
+        HudState.likeFeed(icon, user, (long) need * add + " likes: " + (add > 1 ? add + "x " : "") + name + (peaceful ? ", but the world is on Peaceful" : ""));
     }
 
     static void tick(ServerPlayer p) {
         if (!on || age++ % 2 == 1) return;
         if (hold > 0) hold--;
         alive.removeIf(Entity::isRemoved);
-        boolean peaceful = p.level().getDifficulty() == Difficulty.PEACEFUL && !type.isAllowedInPeaceful();
+        peaceful = p.level().getDifficulty() == Difficulty.PEACEFUL && !type.isAllowedInPeaceful();
         if (!waiting.isEmpty() && !peaceful && hold == 0 && room(p)) {
             Batch b = waiting.peekFirst();
             Entity e = Actions.spawn(p, type, b.user, type.getCategory().isFriendly() ? Actions.GOOD : Actions.BAD, true, TAG);
             if (e != null) { // else it is tried again
                 if (--b.left <= 0) waiting.removeFirst();
+                if (age - soundAt > 10) { soundAt = age; Engine.playSound("like_mob", ""); } // not ten times a second
             }
         }
-        long left = 0;
-        for (Batch b : waiting) left += b.left;
-        HudState.likeWaiting = (int) Math.min(left, 99_999);
-        HudState.likePeaceful = peaceful;
     }
 
     /** Those left far behind do not keep new ones away, up to a point. */

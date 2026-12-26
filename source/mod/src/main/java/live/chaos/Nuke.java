@@ -131,6 +131,7 @@ final class Nuke implements Engine.Task {
 
     /** Heard from wherever the camera is, not only near the player. */
     private void sound(SoundEvent s, Vec3 at, float volume, float pitch) {
+        if (!Engine.gameSounds) return;
         player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(s), SoundSource.PLAYERS, at.x, at.y, at.z, volume, pitch, level.getRandom().nextLong()));
     }
 

@@ -148,13 +148,13 @@
         </div>
         <div class="card">
           <h3>Your sounds</h3>
-          <div class="dropbox"><label class="button">Add sounds<input type="file" id="soundfile" multiple accept=".mp3,.wav,.ogg,.m4a,.webm,.flac,audio/*"></label><span class="hint">or drop mp3, wav or ogg files here</span></div>
+          <div class="dropbox"><label class="button">Add sounds<input type="file" id="soundfile" multiple accept=".mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.webm,.weba,.flac,.mp4,.mov,audio/*"></label><span class="hint">or drop mp3, wav, ogg or mp4 files here</span></div>
           <p id="soundmsg" class="err" role="status"></p>
           <p class="hint">Find trending sounds: <a href="https://www.myinstants.com/" target="_blank">Myinstants</a>, <a href="https://pixabay.com/sound-effects/search/meme/" target="_blank">Pixabay memes</a>. Download one there, then add it here.</p>
           <div id="library"></div>
         </div>
       </div>
-      <div class="card"><h3>Which sound plays when</h3><div id="soundmap"></div></div>
+      <div class="card"><h3>Which sound plays when</h3><p class="hint">Nothing plays until you choose it. Pick a sound from a list, or "+ Add my own sound" at the top of it.</p><label class="switch gamesounds"><input type="checkbox" data-bind="sounds.game"><b></b><span>Also play Minecraft's own sounds for nukes, black holes and other effects</span></label><div id="soundmap"></div></div>
     </div>
   </section>
 

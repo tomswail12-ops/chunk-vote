@@ -1,11 +1,12 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "engine": "45.8.2",
-  "file": "chunk-vote-2.1.0.zip",
-  "size": 5281708,
-  "sha256": "9c60e569713cb173bd45324ac9f8038af54d30bcb71ba6456622fbec8b005097",
+  "file": "chunk-vote-2.1.1.zip",
+  "size": 5281664,
+  "sha256": "0775a801a249fc8c0683d1eb18485069c3abb4ec6f0de2bbfe706fba927865f6",
   "notes": [
-    "New game mode: likes spawn zombies. Every 10 likes brings one, and you choose the number and the mob on the Play page",
-    "Gifts, nukes and black holes work the same in both modes"
+    "No sound plays until you choose one, not even Minecraft's own sounds for effects",
+    "Adding your own sound is one step now: open a sound list and pick + Add my own sound. Videos (mp4) work too",
+    "The Next Zombie box is gone from the game, and zombies from likes can have their own sound"
   ]
 }

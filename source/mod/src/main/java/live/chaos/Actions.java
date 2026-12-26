@@ -635,7 +635,7 @@ public final class Actions {
     }
 
     static void sound(ServerPlayer p, SoundEvent s, float volume, float pitch) {
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.PLAYERS, volume, pitch);
+        if (Engine.gameSounds) p.level().playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.PLAYERS, volume, pitch);
     }
 
     static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }

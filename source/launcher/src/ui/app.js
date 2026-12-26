@@ -93,7 +93,7 @@ function drawTriggers() {
       h('div', { class: 'top' }, onSwitch(t, () => row), picture(iconOf(t.gift, t.coins)),
         h('div', { class: 'name' }, t.gift, h('span', {}, `${t.coins.toLocaleString()} ${t.coins === 1 ? 'coin' : 'coins'}`)), h('div', { class: 'does' }, badge(t.action), actionSelect(t, drawTriggers)),
         h('div', { class: 'end' }, testButton(t), removeButton(settings.triggers, t, drawTriggers))),
-      h('div', { class: 'params' }, ...paramFields(t), h('label', {}, 'Sound', soundSelect(t.sound ?? '', (v) => { t.sound = v; save(); }, [['', 'Default'], ['none', 'No sound']]))));
+      h('div', { class: 'params' }, ...paramFields(t), h('label', {}, 'Sound', soundSelect(t.sound ?? '', (v) => { t.sound = v; save(); }, [['', 'From Sounds page'], ['none', 'No sound']]))));
     return row;
   }));
   if (!settings.triggers.length) $('#triggers').append(h('div', { class: 'none' }, icon('gifts'), h('b', {}, 'No gifts yet'), h('p', {}, 'Click a gift in the list on the right to add it.')));
@@ -234,11 +234,24 @@ async function playSound(id) {
   playing.add(a);
   await a.play().catch(done);
 }
+const ADD = '+', SOUND_TYPES = $('#soundfile').accept;
+let picker; // kept here, or the browser may throw it away while the window to choose a file is open
+/** Lets the user choose a file right where the sound is needed. */
+function pickSound(then) {
+  picker = h('input', { type: 'file', accept: SOUND_TYPES, onchange: async () => { const [id] = await addSounds([...picker.files], true); if (id) then(id); else toast($('#soundmsg').textContent); } });
+  picker.click();
+}
+const playable = (url) => new Promise((ok) => { const a = new Audio(); a.onloadedmetadata = () => ok(a.duration > 0); a.onerror = () => ok(false); setTimeout(ok, 5000, true); a.src = url; });
 function soundSelect(value, set, first) {
+  let now;
   const group = (label, list) => { const g = h('optgroup', { label }); g.append(...list.map((s) => h('option', { value: s.id }, s.name))); return list.length ? g : null; };
-  const sel = h('select', { 'aria-label': 'Sound', onchange: () => { set(sel.value); playSound(sel.value); } }, ...first.map(([v, t]) => h('option', { value: v }, t)), group('Your sounds', sounds.filter((s) => s.own)), group('Included', sounds.filter((s) => !s.own)));
+  const sel = h('select', { 'aria-label': 'Sound', onchange: () => {
+    if (sel.value === ADD) { sel.value = now; return pickSound((id) => { set(id); newSounds({}); playSound(id); }); }
+    set(now = sel.value); playSound(now);
+  } }, h('option', { value: ADD }, '+ Add my own sound'), ...first.map(([v, t]) => h('option', { value: v }, t)), group('Your sounds', sounds.filter((s) => s.own)), group('Included', sounds.filter((s) => !s.own)));
   sel.value = value;
-  if (sel.selectedIndex < 0) sel.selectedIndex = 0; // the file was removed
+  if (sel.selectedIndex < 0) sel.selectedIndex = 1; // the file was removed
+  now = sel.value;
   return sel;
 }
 function drawSounds() {
@@ -251,14 +264,21 @@ function drawSounds() {
   $('#soundmap').replaceChildren(...Object.entries(groups).flatMap(([label, list]) => [h('h4', {}, label), ...rows(list)]));
 }
 function newSounds(r) { if (r.sounds) sounds = r.sounds; $('#soundmsg').textContent = r.error ?? ''; drawSounds(); drawTriggers(); }
-async function addSounds(list) {
-  const errors = [];
+async function addSounds(list, quiet) {
+  const errors = [], ids = [];
   for (const f of list) {
-    const r = await chaos.addSound(f.name, new Uint8Array(await f.arrayBuffer()));
-    if (r.error) errors.push(r.error); else sounds = r.sounds;
-    URL.revokeObjectURL(urls.get(`my:${f.name}`)); urls.delete(`my:${f.name}`);
+    try {
+      let r = await chaos.addSound(f.name, f.size > 50 * 1024 * 1024 ? { byteLength: f.size } : new Uint8Array(await f.arrayBuffer()));
+      if (r.error) { errors.push(r.error); continue; }
+      URL.revokeObjectURL(urls.get(r.id)); urls.delete(r.id);
+      const url = URL.createObjectURL(f), good = await playable(url); URL.revokeObjectURL(url);
+      if (good) ids.push(r.id); else { errors.push(`${f.name} has no sound that can be played. Try an mp3.`); r = await chaos.removeSound(r.id); }
+      sounds = r.sounds;
+    } catch (e) { errors.push(`${f.name} could not be read: ${e.message}`); }
   }
   newSounds({ error: errors.join(' ') });
+  if (ids.length && !quiet) toast(`Added ${ids.length === 1 ? sounds.find((s) => s.id === ids[0]).name : `${ids.length} sounds`}. Now choose when to play it: under "Which sound plays when", or at a gift.`);
+  return ids;
 }
 $('#soundfile').onchange = async (e) => { await addSounds([...e.target.files]); e.target.value = ''; };
 const page = $('#sounds');
@@ -313,7 +333,7 @@ speechSynthesis.onvoiceschanged = drawVoices;
 // ---- screen layout ----
 // Sizes are in Minecraft's own units: a full HD screen is 480 x 270 of them at the usual GUI size.
 const BOXES = [
-  { id: 'stronghold', label: 'Stronghold', w: 98, h: 30, size: 11, text: '➤  822 m' }, { id: 'timer', label: 'Next chunk or zombie', w: 100, h: 23, size: 8, text: 'Diamond Block in 42s' },
+  { id: 'stronghold', label: 'Stronghold', w: 98, h: 30, size: 11, text: '➤  822 m' }, { id: 'timer', label: 'Next chunk', w: 100, h: 23, size: 8, text: 'Diamond Block in 42s' },
   { id: 'feed', label: 'Gifts sent', w: 300, h: 56, size: 9, text: 'mia (Rose): 1x Zombie' },
 ];
 const STAGE = { w: 480, h: 270 };

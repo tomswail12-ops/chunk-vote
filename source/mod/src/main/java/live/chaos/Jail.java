@@ -136,7 +136,7 @@ final class Jail implements Engine.Task {
         HudState.bannerUntil = 0;
         if (layer > 0) for (BlockPos b : cage.keySet()) if (b.getY() >= feet.getY() && b.getY() < feet.getY() + 3 && !cage.get(b).isAir() && (b.getX() + b.getZ() & 1) == 0)
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, cage.get(b)), b.getX() + .5, b.getY() + .5, b.getZ() + .5, 5, .25, .25, .25, .08);
-        level.playSound(null, feet, SoundEvents.IRON_DOOR_OPEN, SoundSource.PLAYERS, 1.2f, .8f);
+        if (Engine.gameSounds) level.playSound(null, feet, SoundEvents.IRON_DOOR_OPEN, SoundSource.PLAYERS, 1.2f, .8f);
         before.forEach((b, s) -> {
             level.setBlock(b, s.state(), WorldEdit.FLAGS);
             if (s.data() == null) return;

@@ -68,7 +68,16 @@ const NEW_IN_3 = [
 ];
 
 /** Moments that make a sound but are not actions a gift can trigger. */
-export const EXTRA_SOUNDS = [{ id: 'nuke_hit', label: 'Nuke lands' }, { id: 'chunk_change', label: 'Chunk changes' }, { id: 'chat_item', label: 'Chat gives me an item' }];
+export const EXTRA_SOUNDS = [{ id: 'nuke_hit', label: 'Nuke lands' }, { id: 'like_mob', label: 'Likes spawn a zombie' }, { id: 'chunk_change', label: 'Chunk changes' }, { id: 'chat_item', label: 'Chat gives me an item' }];
+
+/** What used to be set from the start, up to version 2.1.0. */
+const OLD_SOUNDS = {
+  nuke: 'nuke_siren', nuke_hit: 'deep_boom', blackhole: 'black_hole', wheel: 'suspense', air_chunk: 'glass_smash', set_block: 'record_scratch', mob: 'creeper_hiss',
+  end: 'teleport', random_tp: 'teleport', home: 'teleport', clear_inventory: 'sad_trombone', drop_inventory: 'sad_trombone', jail: 'cell_door', flashbang: 'flash_ring',
+  tnt_rain: 'bass_drop', anvil_rain: 'air_horn', arrow_rain: 'whoosh', tiny: 'teleport', giant: 'bass_drop', extra_hearts: 'victory', lightning: 'thunder', cobweb: 'buzzer', half_heart: 'buzzer', bad_effect: 'buzzer',
+  shuffle_inventory: 'record_scratch', launch: 'whoosh', night: 'buzzer', godkit: 'victory', heal: 'victory', good_effect: 'victory', diamond_rain: 'coin', give: 'coin', xp: 'coin',
+  chunk_change: 'none', chat_item: 'coin',
+};
 
 export const DEFAULTS = {
   version: 3,
@@ -107,13 +116,8 @@ export const DEFAULTS = {
   chatItems: { enabled: true, cooldown: 0, list: [{ word: 'food', item: 'golden_apple', amount: 1 }, { word: 'pearl', item: 'ender_pearl', amount: 1 }, { word: 'eye', item: 'ender_eye', amount: 1 }] },
   sounds: {
     volume: 70, voice: true, voiceName: '', brianKey: '', // '' = Brian, or a Windows voice while there is no key
-    actions: {
-      nuke: 'nuke_siren', nuke_hit: 'deep_boom', blackhole: 'black_hole', wheel: 'suspense', air_chunk: 'glass_smash', set_block: 'record_scratch', mob: 'creeper_hiss',
-      end: 'teleport', random_tp: 'teleport', home: 'teleport', clear_inventory: 'sad_trombone', drop_inventory: 'sad_trombone', jail: 'cell_door', flashbang: 'flash_ring',
-      tnt_rain: 'bass_drop', anvil_rain: 'air_horn', arrow_rain: 'whoosh', tiny: 'teleport', giant: 'bass_drop', extra_hearts: 'victory', lightning: 'thunder', cobweb: 'buzzer', half_heart: 'buzzer', bad_effect: 'buzzer',
-      shuffle_inventory: 'record_scratch', launch: 'whoosh', night: 'buzzer', godkit: 'victory', heal: 'victory', good_effect: 'victory', diamond_rain: 'coin', give: 'coin', xp: 'coin',
-      chunk_change: 'none', chat_item: 'coin',
-    },
+    game: false, // Minecraft's own sounds for effects
+    actions: Object.fromEntries([...ACTIONS, ...EXTRA_SOUNDS].map((a) => [a.id, 'none'])), // silent until the user picks something
   },
   wheel: normalise([
     seg('NUKE', 'nuke', false), seg('God kit', 'godkit', true), seg('The End', 'end', false), seg('Diamond rain', 'diamond_rain', true),
@@ -131,7 +135,7 @@ const whole = (v, max, usual) => (Number.isFinite(v) && v >= 1 ? Math.min(max, M
 export function upgrade(saved = {}) {
   const d = structuredClone(DEFAULTS), from = saved.version ?? 1;
   const s = {
-    ...d, ...structuredClone(saved), version: 6,
+    ...d, ...structuredClone(saved), version: 7,
     chunk: { ...d.chunk, ...saved.chunk },
     mode: saved.mode === 'likes' ? 'likes' : 'blocks',
     likes: { need: whole(saved.likes?.need, 100_000, d.likes.need), max: whole(saved.likes?.max, 200, d.likes.max), mob: (typeof saved.likes?.mob === 'string' && saved.likes.mob) || d.likes.mob },
@@ -158,6 +162,7 @@ export function upgrade(saved = {}) {
     if (s.sounds.actions.chunk_change === 'whoosh') s.sounds.actions.chunk_change = 'none';
     if (s.sounds.actions.air_chunk === 'whoosh') s.sounds.actions.air_chunk = 'glass_smash';
   }
+  if (from < 7) for (const [id, sound] of Object.entries(OLD_SOUNDS)) if (s.sounds.actions[id] === sound) s.sounds.actions[id] = 'none'; // nobody chose these
   if (from < 5) s.sounds.voiceName = ''; // Brian became the usual voice
   if (from < 4) s.chatItems.cooldown = 0; // every word gives its item now
   return s;
