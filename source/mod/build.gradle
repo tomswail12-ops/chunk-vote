@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version "${loom_version}" }
-version = '2.1.1'
+version = '2.1.2'
 group = 'live.chaos'
 base { archivesName = 'chunk-vote' }
 loom { accessWidenerPath = file('src/main/resources/tiktokchaos.accesswidener') }

@@ -1,12 +1,10 @@
 {
-  "version": "2.1.1",
+  "version": "2.1.2",
   "engine": "45.8.2",
-  "file": "chunk-vote-2.1.1.zip",
-  "size": 5281664,
-  "sha256": "0775a801a249fc8c0683d1eb18485069c3abb4ec6f0de2bbfe706fba927865f6",
+  "file": "chunk-vote-2.1.2.zip",
+  "size": 5281862,
+  "sha256": "a554f333921d7434db92376ec964d548912e35347d2ec0d194da1771b2cdcf53",
   "notes": [
-    "No sound plays until you choose one, not even Minecraft's own sounds for effects",
-    "Adding your own sound is one step now: open a sound list and pick + Add my own sound. Videos (mp4) work too",
-    "The Next Zombie box is gone from the game, and zombies from likes can have their own sound"
+    "Zombies from likes no longer wait: when the limit is reached, the oldest disappears and the new one spawns"
   ]
 }

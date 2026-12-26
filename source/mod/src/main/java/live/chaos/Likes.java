@@ -1,6 +1,8 @@
 package live.chaos;
 
 import com.google.gson.JsonObject;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
@@ -9,10 +11,12 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** The mode where likes spawn mobs. The launcher counts the likes; every mob it asks for is spawned, or waits here until there is room. */
+/** The mode where likes spawn mobs. The launcher counts the likes; every mob it asks for is spawned, a few at a time.
+ * When there are more than the limit, the oldest disappear. */
 final class Likes {
     private static final class Batch {
         final String user;
@@ -23,7 +27,7 @@ final class Likes {
     private static final Deque<Batch> waiting = new ArrayDeque<>();
     /** On every mob from likes, and saved with it: so it still counts after a trip to the Nether, a restart, or turning into a drowned. */
     private static final String TAG = "tiktokchaos_like";
-    private static final Set<Entity> alive = new HashSet<>();
+    private static final Set<Entity> alive = new LinkedHashSet<>();
     private static boolean on, peaceful;
     private static EntityType<?> type = EntityType.ZOMBIE;
     private static String name = "Zombie";
@@ -62,7 +66,7 @@ final class Likes {
         if (hold > 0) hold--;
         alive.removeIf(Entity::isRemoved);
         peaceful = p.level().getDifficulty() == Difficulty.PEACEFUL && !type.isAllowedInPeaceful();
-        if (!waiting.isEmpty() && !peaceful && hold == 0 && room(p)) {
+        if (!waiting.isEmpty() && !peaceful && hold == 0) {
             Batch b = waiting.peekFirst();
             Entity e = Actions.spawn(p, type, b.user, type.getCategory().isFriendly() ? Actions.GOOD : Actions.BAD, true, TAG);
             if (e != null) { // else it is tried again
@@ -70,11 +74,18 @@ final class Likes {
                 if (age - soundAt > 10) { soundAt = age; Engine.playSound("like_mob", ""); } // not ten times a second
             }
         }
+        trim();
     }
 
-    /** Those left far behind do not keep new ones away, up to a point. */
-    private static boolean room(ServerPlayer p) {
-        return alive.size() < max * 3 && alive.stream().filter(e -> e.level() == p.level() && e.distanceToSqr(p) < 96 * 96).count() < max;
+    /** Takes the oldest away, without drops, until no more than the limit are left. */
+    private static void trim() {
+        for (Iterator<Entity> it = alive.iterator(); alive.size() > max && it.hasNext(); ) {
+            Entity old = it.next();
+            it.remove();
+            if (old.level() instanceof ServerLevel level)
+                level.sendParticles(ParticleTypes.POOF, old.getX(), old.getY() + old.getBbHeight() / 2, old.getZ(), 10, .3, .5, .3, .02);
+            old.discard();
+        }
     }
 
     /** Every mob that enters the world comes by here, new or loaded. */
