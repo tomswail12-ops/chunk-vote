@@ -256,12 +256,17 @@ public final class Engine {
      * Unbreakable blocks (End portal frames) would ruin the place for good, and a chunk full of chests or signs freezes the game.
      */
     private static boolean notForChat(Block b) {
-        return b == Blocks.LAVA || b.defaultDestroyTime() < 0 || b instanceof EntityBlock || b instanceof Fallable || b instanceof AbstractCandleBlock || b instanceof ChainBlock || noFloor(b) || BlockNames.id(b).endsWith("glass_pane") || blocked.contains(BlockNames.id(b));
+        return b == Blocks.LAVA || b.defaultDestroyTime() < 0 || b instanceof EntityBlock || b instanceof Fallable || b instanceof AbstractCandleBlock || b instanceof ChainBlock || unwanted(b) || noFloor(b) || BlockNames.id(b).endsWith("glass_pane") || blocked.contains(BlockNames.id(b));
     }
 
-    /** Flowers, torches, fire, rails: a whole chunk of those is a hole into the void, like air. Water, cobwebs and powder snow at least slow the fall. */
+    /** The streamer does not want these. "door" also covers every trapdoor. */
+    private static boolean unwanted(Block b) {
+        return b == Blocks.BAMBOO || b == Blocks.BAMBOO_SAPLING || b == Blocks.COBWEB || b == Blocks.END_ROD || BlockNames.id(b).endsWith("door");
+    }
+
+    /** Flowers, torches, fire, rails: a whole chunk of those is a hole into the void, like air. Water and powder snow at least slow the fall. */
     private static boolean noFloor(Block b) {
-        return b != Blocks.WATER && b != Blocks.COBWEB && b != Blocks.POWDER_SNOW
+        return b != Blocks.WATER && b != Blocks.POWDER_SNOW
                 && b.defaultBlockState().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
     }
 
